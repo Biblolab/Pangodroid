@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pangodroid",
     "slug": "pangodroid",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.biblolab.pangodroid",
-      "versionCode": 10200,
+      "versionCode": 10201,
       "adaptiveIcon": {
         "backgroundColor": "#0B1D3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
