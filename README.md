@@ -13,13 +13,13 @@ Built on the UI shell of [Dockdroid](https://github.com/Biblolab/Dockdroid) /
   organization and local site, then the app mints its own API key.
 - **Connect to an existing server** — sign in with the admin email/password (creates an API
   key automatically) or paste an API key + organization ID.
-- **Resources** — list, search, create public resources with their first target,
-  enable/disable and delete.
+- **Resources** — list, search, site online/local status, create public resources with their
+  first target, enable/disable and delete.
 - **Targets** — add, edit, enable/disable, delete and pick the site.
 - **Access rules** — ordered list with priority, Bypass Auth (ACCEPT), Pass to Auth (PASS),
   Block Access (DROP), Path/Country/IP/CIDR/ASN/Region/Method matching, enable/disable.
-- **Request logs** — last 24 hours, Allowed/Blocked and resource filters, load more.
-- **Themes and languages** — the nine Dockdroid color themes (including Pangodroid) and
+- **Request logs** — last 24 hours, Allowed/Blocked and resource filters, load more, human reason labels and one-tap suggested **Bypass Auth** rule for blocked paths.
+- **Themes and languages** — ten color themes (including Pangolin and Pangodroid) and
   English, Norwegian, Spanish and French; credentials are stored encrypted with SecureStore.
 
 ## Build

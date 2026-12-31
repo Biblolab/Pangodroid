@@ -1,0 +1,1 @@
+1.1.0: blokkerte forespørsler foreslår bypass-regel; status for nettsted; nytt Pangolin-tema.

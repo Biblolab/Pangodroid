@@ -1,0 +1,1 @@
+1.1.0: blocked request logs suggest a bypass rule; site status strip; new Pangolin theme.
