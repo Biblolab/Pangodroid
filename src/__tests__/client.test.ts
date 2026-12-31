@@ -1,4 +1,4 @@
-import { normalizeServerUrl } from '../api/pangolin';
+import { PangolinApiClient, normalizeServerUrl } from '../api/pangolin';
 import { normalizeResources, normalizeRules, normalizeTargets, slugifyOrgId } from '../utils/pangolin';
 
 let failures = 0;
@@ -35,5 +35,34 @@ check('rule action kept', rules[0]?.action === 'PASS');
 check('slugify lowers and trims', slugifyOrgId('My Homelab!') === 'my-homelab');
 check('slugify fallback', slugifyOrgId('!!!') === 'homelab');
 
-console.log(failures === 0 ? '\nALL CLIENT TESTS PASSED' : `\n${failures} FAILED`);
-process.exit(failures === 0 ? 0 : 1);
+async function checkListDomainsQuery() {
+  const calls: string[] = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    calls.push(String(input));
+    return {
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify({ success: true, data: { domains: [] } }),
+    } as unknown as Response;
+  }) as typeof fetch;
+  try {
+    const client = new PangolinApiClient({ baseUrl: 'https://pango.example', apiKey: 'key.secret' });
+    await client.listDomains('punk');
+    const url = new URL(calls[0]);
+    check(
+      'listDomains uses limit/offset',
+      url.searchParams.get('limit') === '1000' &&
+        url.searchParams.get('offset') === '0' &&
+        !url.searchParams.has('page') &&
+        !url.searchParams.has('pageSize'),
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+void checkListDomainsQuery().then(() => {
+  console.log(failures === 0 ? '\nALL CLIENT TESTS PASSED' : `\n${failures} FAILED`);
+  process.exit(failures === 0 ? 0 : 1);
+});

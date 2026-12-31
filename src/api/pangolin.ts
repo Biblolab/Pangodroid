@@ -318,7 +318,7 @@ export class PangolinApiClient {
   async listDomains(orgId: string): Promise<unknown[]> {
     const data = await this.request<{ domains?: unknown[] }>(
       `/org/${encodeURIComponent(orgId)}/domains`,
-      { query: { pageSize: 100, page: 1 } },
+      { query: { limit: 1000, offset: 0 } },
     );
     return Array.isArray(data?.domains) ? data.domains : [];
   }
