@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -29,52 +29,64 @@ export default function RuleEditScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const dialog = useDialog();
-  const params = useLocalSearchParams<{ resourceId?: string; ruleId?: string }>();
-  const resourceId = Number(Array.isArray(params.resourceId) ? params.resourceId[0] : params.resourceId);
-  const ruleId = params.ruleId
-    ? Number(Array.isArray(params.ruleId) ? params.ruleId[0] : params.ruleId)
-    : null;
+  const params = useLocalSearchParams<{
+    resourceId?: string;
+    ruleId?: string;
+    action?: string;
+    match?: string;
+    value?: string;
+    priority?: string;
+  }>();
+  const q = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
+  const resourceId = Number(q(params.resourceId));
+  const ruleId = params.ruleId ? Number(q(params.ruleId)) : null;
   const editing = !!ruleId;
+  const pAction = q(params.action);
+  const pMatch = q(params.match);
+  const pValue = q(params.value);
+  const pPriority = q(params.priority);
 
-  const [action, setAction] = useState<RuleAction>('ACCEPT');
-  const [match, setMatch] = useState<RuleMatch>('PATH');
-  const [value, setValue] = useState('');
-  const [priority, setPriority] = useState('1');
+  const [action, setAction] = useState<RuleAction>(
+    pAction === 'PASS' || pAction === 'DROP' || pAction === 'ACCEPT' ? pAction : 'ACCEPT',
+  );
+  const [match, setMatch] = useState<RuleMatch>(
+    MATCHES.includes(pMatch as RuleMatch) ? (pMatch as RuleMatch) : 'PATH',
+  );
+  const [value, setValue] = useState(pValue ?? '');
+  const [priority, setPriority] = useState(pPriority ?? '1');
   const [enabled, setEnabled] = useState(true);
   const [loading, setLoading] = useState(editing);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    if (!client || !resourceId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const rules = normalizeRules(await client.listRules(resourceId));
-      if (editing && ruleId) {
-        const rule = rules.find((r) => r.ruleId === ruleId);
-        if (rule) {
-          setAction(rule.action);
-          setMatch(rule.match);
-          setValue(rule.value);
-          setPriority(String(rule.priority));
-          setEnabled(rule.enabled);
-        }
-      } else {
-        const max = rules.reduce((m, r) => Math.max(m, r.priority), 0);
-        setPriority(String(max + 1));
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [client, editing, resourceId, ruleId]);
-
   useEffect(() => {
-    const timer = setTimeout(() => void load(), 0);
+    if (!client || !resourceId) return;
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const rules = normalizeRules(await client.listRules(resourceId));
+        if (editing && ruleId) {
+          const rule = rules.find((r) => r.ruleId === ruleId);
+          if (rule) {
+            setAction(rule.action);
+            setMatch(rule.match);
+            setValue(rule.value);
+            setPriority(String(rule.priority));
+            setEnabled(rule.enabled);
+          }
+        } else if (!pPriority) {
+          const max = rules.reduce((m, r) => Math.max(m, r.priority), 0);
+          setPriority(String(max + 1));
+        }
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        setLoading(false);
+      }
+    }, 0);
     return () => clearTimeout(timer);
-  }, [load]);
+  }, [client, editing, pPriority, resourceId, ruleId]);
 
   const actionLabel = (a: RuleAction): string => t(a === 'PASS' ? 'rule_action_pass' : a === 'DROP' ? 'rule_action_drop' : 'rule_action_accept');
 

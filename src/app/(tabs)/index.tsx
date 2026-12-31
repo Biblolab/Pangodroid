@@ -3,6 +3,7 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
@@ -12,8 +13,8 @@ import { Icon } from '../../components/Icon';
 import { SearchInput } from '../../components/SearchInput';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
-import { normalizeResources } from '../../utils/pangolin';
-import type { PangolinResource } from '../../types';
+import { normalizeResources, normalizeSites } from '../../utils/pangolin';
+import type { PangolinResource, PangolinSite } from '../../types';
 import { alpha, radius } from '../../theme';
 import type { Palette } from '../../theme/palettes';
 import { useTheme, useThemedStyles } from '../../theme/styles';
@@ -24,6 +25,7 @@ export default function ResourcesScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const [resources, setResources] = useState<PangolinResource[]>([]);
+  const [sites, setSites] = useState<PangolinSite[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +37,12 @@ export default function ResourcesScreen() {
       if (soft) setRefreshing(true);
       else setLoading(true);
       try {
-        const list = await client.listResources(settings.orgId);
+        const [list, rawSites] = await Promise.all([
+          client.listResources(settings.orgId),
+          client.listSites(settings.orgId).catch(() => []),
+        ]);
         setResources(normalizeResources(list));
+        setSites(normalizeSites(rawSites));
         setError(null);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
@@ -85,6 +91,26 @@ export default function ResourcesScreen() {
           testID="resource-add"
         />
       </View>
+
+      {sites.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.siteRow}>
+          {sites.map((s) => {
+            const status = s.type === 'local'
+              ? t('resources_site_local')
+              : s.online
+                ? t('resources_site_online')
+                : t('resources_site_offline');
+            const online = s.type === 'local' || s.online === true;
+            return (
+              <View key={s.siteId} style={styles.siteChip}>
+                <Icon name="serverNetwork" size={12} color={online ? colors.green : colors.red} />
+                <Text style={styles.siteName} numberOfLines={1}>{s.name}</Text>
+                <Text style={[styles.siteStatus, { color: online ? colors.green : colors.red }]}>{status}</Text>
+              </View>
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
       {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
 
@@ -157,6 +183,20 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.bg },
     topRow: { flexDirection: 'row', alignItems: 'center', paddingRight: 12 },
+    siteRow: { gap: 6, paddingHorizontal: 16, paddingBottom: 6 },
+    siteChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface,
+    },
+    siteName: { color: colors.text, fontSize: 11, fontWeight: '600', maxWidth: 140 },
+    siteStatus: { fontSize: 10, fontWeight: '700' },
     addButton: { marginLeft: 4 },
     list: { paddingHorizontal: 16, paddingBottom: 32, gap: 8 },
     muted: { color: colors.textDim, padding: 16 },

@@ -6,11 +6,11 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { Redirect, useFocusEffect } from 'expo-router';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { Button, EmptyState, ErrorBanner } from '../../components/ui';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
-import { formatDateTime, normalizeLogEntry } from '../../utils/pangolin';
+import { canSuggestRule, formatDateTime, normalizeLogEntry, reasonLabel, suggestRulePattern } from '../../utils/pangolin';
 import type { RequestLogEntry } from '../../types';
 import { alpha, radius } from '../../theme';
 import type { Palette } from '../../theme/palettes';
@@ -23,6 +23,7 @@ export default function RequestsScreen() {
   const { client, settings, status, t, lang } = useSettings();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const router = useRouter();
 
   const [logs, setLogs] = useState<RequestLogEntry[]>([]);
   const [resources, setResources] = useState<{ id: number; name: string }[]>([]);
@@ -150,47 +151,78 @@ export default function RequestsScreen() {
             />
           }
           ListEmptyComponent={<EmptyState title={t('requests_empty')} icon="list" />}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      borderColor: item.action ? alpha(colors.green, 0.6) : alpha(colors.red, 0.6),
-                      backgroundColor: item.action ? alpha(colors.green, 0.1) : alpha(colors.red, 0.1),
-                    },
-                  ]}
-                >
-                  <Text style={[styles.badgeText, { color: item.action ? colors.green : colors.red }]}>
-                    {item.action ? t('requests_allowed') : t('requests_blocked')}
-                  </Text>
+          renderItem={({ item }) => {
+            const pattern = canSuggestRule(item) ? suggestRulePattern(item.path) : null;
+            return (
+              <View style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <View
+                    style={[
+                      styles.badge,
+                      {
+                        borderColor: item.action ? alpha(colors.green, 0.6) : alpha(colors.red, 0.6),
+                        backgroundColor: item.action ? alpha(colors.green, 0.1) : alpha(colors.red, 0.1),
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.badgeText, { color: item.action ? colors.green : colors.red }]}>
+                      {item.action ? t('requests_allowed') : t('requests_blocked')}
+                    </Text>
+                  </View>
+                  <Text style={styles.time}>{formatDateTime(item.timestamp, locale)}</Text>
                 </View>
-                <Text style={styles.time}>{formatDateTime(item.timestamp, locale)}</Text>
+                <Text style={styles.requestLine} numberOfLines={2} selectable>
+                  {item.method ? `${item.method} ` : ''}
+                  {item.host || ''}
+                  {item.path || ''}
+                </Text>
+                <View style={styles.metaRow}>
+                  {item.resourceName ? (
+                    <Text style={styles.meta} numberOfLines={1}>
+                      {item.resourceName}
+                    </Text>
+                  ) : null}
+                  {item.ip ? (
+                    <Text style={styles.meta}>
+                      {item.ip}
+                      {item.location ? ` (${item.location})` : ''}
+                    </Text>
+                  ) : null}
+                  {item.reason !== null && item.reason !== undefined ? (
+                    <Text style={[styles.reason, item.action && { color: colors.textDim }]}>
+                      {reasonLabel(item.reason, t)}
+                    </Text>
+                  ) : null}
+                </View>
+                {pattern && item.resourceId ? (
+                  <View style={styles.suggestRow}>
+                    <Text style={styles.suggestText} numberOfLines={2}>
+                      {t('requests_suggestRuleText', { value: pattern })}
+                    </Text>
+                    <Button
+                      label={t('requests_suggestBypass')}
+                      icon="plus"
+                      small
+                      variant="secondary"
+                      onPress={() =>
+                        router.push({
+                          pathname: '/rule-edit',
+                          params: {
+                            resourceId: String(item.resourceId),
+                            action: 'ACCEPT',
+                            match: 'PATH',
+                            value: pattern,
+                            priority: '1',
+                          },
+                        })
+                      }
+                      testID="suggest-rule-button"
+                    />
+                  </View>
+                ) : null}
               </View>
-              <Text style={styles.requestLine} numberOfLines={2} selectable>
-                {item.method ? `${item.method} ` : ''}
-                {item.host || ''}
-                {item.path || ''}
-              </Text>
-              <View style={styles.metaRow}>
-                {item.resourceName ? (
-                  <Text style={styles.meta} numberOfLines={1}>
-                    {item.resourceName}
-                  </Text>
-                ) : null}
-                {item.ip ? (
-                  <Text style={styles.meta}>
-                    {item.ip}
-                    {item.location ? ` (${item.location})` : ''}
-                  </Text>
-                ) : null}
-                {!item.action && item.reason !== null && item.reason !== undefined ? (
-                  <Text style={styles.reason}>reason {item.reason}</Text>
-                ) : null}
-              </View>
-            </View>
-          )}
+            );
+          }}
           ListFooterComponent={
             hasMore ? (
               <Button
@@ -243,4 +275,14 @@ const makeStyles = (colors: Palette) =>
     metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     meta: { color: colors.textDim, fontSize: 11 },
     reason: { color: colors.amber, fontSize: 11, fontWeight: '700' },
+    suggestRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 4,
+      paddingTop: 6,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    suggestText: { color: colors.textDim, fontSize: 11, flex: 1, fontFamily: 'monospace' },
   });

@@ -1,3 +1,4 @@
+import type { TransKey } from '../i18n/translations';
 import type {
   PangolinDomain,
   PangolinResource,
@@ -180,4 +181,48 @@ export function slugifyOrgId(name: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 32);
   return slug || 'homelab';
+}
+
+const REASON_KEYS: Record<number, TransKey> = {
+  100: 'requests_reason_100',
+  101: 'requests_reason_101',
+  102: 'requests_reason_102',
+  103: 'requests_reason_103',
+  104: 'requests_reason_104',
+  105: 'requests_reason_105',
+  106: 'requests_reason_106',
+  107: 'requests_reason_107',
+  108: 'requests_reason_108',
+  109: 'requests_reason_109',
+  110: 'requests_reason_110',
+  201: 'requests_reason_201',
+  202: 'requests_reason_202',
+  203: 'requests_reason_203',
+  204: 'requests_reason_204',
+  205: 'requests_reason_205',
+  299: 'requests_reason_299',
+};
+
+export function reasonLabel(reason: number | null | undefined, t: (key: TransKey, vars?: Record<string, string | number>) => string): string {
+  if (reason === null || reason === undefined) return '';
+  const key = REASON_KEYS[reason];
+  return key ? t(key) : t('requests_reason_other', { code: reason });
+}
+
+/** Heuristic path pattern for a quick Bypass Auth rule from a blocked request. */
+export function suggestRulePattern(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const clean = path.split('?')[0]?.trim() || '';
+  const parts = clean.split('/').filter(Boolean);
+  if (parts.length === 0) return null;
+  if (parts.length === 1) return parts[0];
+  const [first, second] = parts;
+  if ((first === 'api' || first === 'stremio') && second) return `${first}/${second}/*`;
+  return `${first}/*`;
+}
+
+export function canSuggestRule(entry: RequestLogEntry): boolean {
+  if (entry.action) return false;
+  if (!entry.resourceId || !entry.path) return false;
+  return [203, 204, 205, 299].includes(Number(entry.reason));
 }

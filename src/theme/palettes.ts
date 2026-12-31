@@ -182,14 +182,31 @@ const dockMobile: Palette = {
   overlay: 'rgba(7, 20, 39, 0.82)',
 };
 
-export const palettes = { tokyoNight, dracula, nord, catppuccin, gruvbox, oneDark, rosePine, kanagawa, dockMobile } satisfies Record<string, Palette>;
+/** Pangolin – appens egen brand-palett (mørk kull, oransje aksent). */
+const pangolin: Palette = {
+  bg: '#141415',
+  bgDeep: '#0c0c0d',
+  surface: '#19191a',
+  surfaceAlt: '#242426',
+  border: '#3a3a3c',
+  text: '#fafafa',
+  textDim: '#c4c4c8',
+  textMuted: '#7c7c82',
+  accent: '#f36017',
+  green: '#4ade80',
+  red: '#e5484d',
+  amber: '#f5a524',
+  overlay: 'rgba(12, 12, 13, 0.82)',
+};
+
+export const palettes = { tokyoNight, dracula, nord, catppuccin, gruvbox, oneDark, rosePine, kanagawa, dockMobile, pangolin } satisfies Record<string, Palette>;
 
 export type ThemeName = keyof typeof palettes;
 
 /** Rekkefølgen temaene vises i innstillingene. */
 export const THEME_NAMES = Object.keys(palettes) as ThemeName[];
 
-export const DEFAULT_THEME: ThemeName = 'tokyoNight';
+export const DEFAULT_THEME: ThemeName = 'pangolin';
 
 interface ThemeMeta {
   /** Navnet som vises i innstillingene (egennavn, oversettes ikke). */
@@ -208,6 +225,7 @@ export const themeMeta: Record<ThemeName, ThemeMeta> = {
   rosePine: { label: 'Rosé Pine', isDark: true },
   kanagawa: { label: 'Kanagawa', isDark: true },
   dockMobile: { label: 'Pangodroid', isDark: true },
+  pangolin: { label: 'Pangolin', isDark: true },
 };
 
 /** Er `value` et tema vi kjenner? Brukes ved lesing av lagret valg. */
