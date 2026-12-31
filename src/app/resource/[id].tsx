@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, ErrorBanner } from '../../components/ui';
+import { Button, ErrorBanner, IconButton } from '../../components/ui';
 import { useDialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
@@ -165,6 +165,42 @@ export default function ResourceDetailScreen() {
     });
   }
 
+  async function moveRule(index: number, dir: -1 | 1) {
+    if (!client) return;
+    const target = index + dir;
+    if (target < 0 || target >= rules.length) return;
+    const previous = rules;
+    const next = [...rules];
+    [next[index], next[target]] = [next[target], next[index]];
+    const renumbered = next.map((r, i) => ({ ...r, priority: i + 1 }));
+    setRules(renumbered);
+    setBusy(true);
+    try {
+      for (const rule of renumbered) {
+        const original = previous.find((r) => r.ruleId === rule.ruleId);
+        if (!original || original.priority !== rule.priority) {
+          await client.updateRule(resourceId, rule.ruleId, {
+            action: rule.action,
+            match: rule.match,
+            value: rule.value,
+            priority: rule.priority,
+            enabled: rule.enabled,
+          });
+        }
+      }
+      await load(true);
+    } catch (e) {
+      setRules(previous);
+      dialog.alert({
+        title: t('actionFailed'),
+        message: e instanceof Error ? e.message : String(e),
+        tone: 'error',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function deleteResource() {
     if (!client || !resource) return;
     dialog.confirm({
@@ -256,6 +292,18 @@ export default function ResourceDetailScreen() {
             </View>
           ) : null}
         </View>
+        <View style={styles.actionRow}>
+          <Button
+            label={t('resource_edit')}
+            icon="pencil"
+            small
+            variant="secondary"
+            onPress={() =>
+              router.push({ pathname: '/resource-edit', params: { id: String(resourceId) } })
+            }
+            testID="resource-edit"
+          />
+        </View>
       </View>
 
       <View style={styles.sectionHeader}>
@@ -337,7 +385,7 @@ export default function ResourceDetailScreen() {
       {rules.length === 0 ? (
         <Text style={styles.muted}>{t('resource_noRules')}</Text>
       ) : (
-        rules.map((rule) => (
+        rules.map((rule, index) => (
           <View key={rule.ruleId} style={styles.card}>
             <View style={styles.headerRow}>
               <View style={styles.priorityBadge}>
@@ -359,6 +407,20 @@ export default function ResourceDetailScreen() {
               />
             </View>
             <View style={styles.actionRow}>
+              <IconButton
+                icon="chevronUp"
+                accessibilityLabel={t('rule_moveUp')}
+                disabled={index === 0 || busy}
+                onPress={() => void moveRule(index, -1)}
+                variant="ghost"
+              />
+              <IconButton
+                icon="chevronDown"
+                accessibilityLabel={t('rule_moveDown')}
+                disabled={index === rules.length - 1 || busy}
+                onPress={() => void moveRule(index, 1)}
+                variant="ghost"
+              />
               <Button
                 label={t('stack_edit')}
                 icon="pencil"

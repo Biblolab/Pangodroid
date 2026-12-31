@@ -64,6 +64,7 @@ function RootNavigator() {
         <Stack.Screen name="setup" options={{ title: t('setup_title') }} />
         <Stack.Screen name="signin" options={{ title: t('signin_title') }} />
         <Stack.Screen name="resource-new" options={{ title: t('resource_new_title') }} />
+        <Stack.Screen name="resource-edit" options={{ title: t('resource_edit_title') }} />
         <Stack.Screen name="resource/[id]" options={{ title: t('resource_detail_title') }} />
         <Stack.Screen name="rule-edit" options={{ title: t('rule_edit_title') }} />
         <Stack.Screen name="target-edit" options={{ title: t('target_edit_title') }} />

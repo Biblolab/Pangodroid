@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   RefreshControl,
@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { Button, EmptyState, ErrorBanner } from '../../components/ui';
+import { SearchInput } from '../../components/SearchInput';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
 import { canSuggestRule, formatDateTime, normalizeLogEntry, reasonLabel, suggestRulePattern } from '../../utils/pangolin';
@@ -17,6 +18,7 @@ import type { Palette } from '../../theme/palettes';
 import { useTheme, useThemedStyles } from '../../theme/styles';
 
 type ActionFilter = 'all' | 'allowed' | 'blocked';
+type TimeRange = '1h' | '24h' | '7d';
 const PAGE = 100;
 
 export default function RequestsScreen() {
@@ -29,6 +31,8 @@ export default function RequestsScreen() {
   const [resources, setResources] = useState<{ id: number; name: string }[]>([]);
   const [resourceFilter, setResourceFilter] = useState<string>('');
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all');
+  const [range, setRange] = useState<TimeRange>('24h');
+  const [query, setQuery] = useState('');
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -36,17 +40,21 @@ export default function RequestsScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
-    async (opts: { offset?: number; append?: boolean; resource?: string; action?: ActionFilter } = {}) => {
+    async (
+      opts: { offset?: number; append?: boolean; resource?: string; action?: ActionFilter; range?: TimeRange } = {},
+    ) => {
       if (!client || !settings) return;
       const resource = opts.resource ?? resourceFilter;
       const action = opts.action ?? actionFilter;
+      const rangeValue = opts.range ?? range;
       const offset = opts.offset ?? 0;
       const append = opts.append === true;
       if (append) setLoadingMore(true);
       else if (offset === 0 && !opts.append) setLoading(true);
       try {
         const end = new Date();
-        const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+        const span = rangeValue === '1h' ? 60 * 60 * 1000 : rangeValue === '7d' ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+        const start = new Date(end.getTime() - span);
         const res = await client.getRequestLogs(settings.orgId, {
           timeStart: start.toISOString(),
           timeEnd: end.toISOString(),
@@ -70,7 +78,7 @@ export default function RequestsScreen() {
         setLoadingMore(false);
       }
     },
-    [actionFilter, client, resourceFilter, settings],
+    [actionFilter, client, range, resourceFilter, settings],
   );
 
   useFocusEffect(
@@ -81,22 +89,39 @@ export default function RequestsScreen() {
 
   function changeAction(next: ActionFilter) {
     setActionFilter(next);
-    void load({ offset: 0, action: next, resource: resourceFilter });
   }
 
   function changeResource(next: string) {
     setResourceFilter(next);
-    void load({ offset: 0, resource: next, action: actionFilter });
+  }
+
+  function changeRange(next: TimeRange) {
+    setRange(next);
   }
 
   const locale = lang === 'nb' ? 'nb-NO' : lang === 'es' ? 'es-ES' : lang === 'fr' ? 'fr-FR' : 'en-GB';
   const hasMore = logs.length < total;
+  const filteredLogs = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return logs;
+    return logs.filter((item) =>
+      [item.host, item.path, item.method, item.ip, item.resourceName, item.actor]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q)),
+    );
+  }, [logs, query]);
 
   if (status === 'disconnected') return <Redirect href="/connect" />;
 
   return (
     <View style={styles.flex}>
       <View style={styles.filters}>
+        <SearchInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('requests_search')}
+          testID="requests-search"
+        />
         <View style={styles.segmentRow}>
           {(['all', 'allowed', 'blocked'] as ActionFilter[]).map((f) => (
             <Button
@@ -107,6 +132,19 @@ export default function RequestsScreen() {
               onPress={() => changeAction(f)}
               style={styles.segmentButton}
               testID={`requests-filter-${f}`}
+            />
+          ))}
+        </View>
+        <View style={styles.segmentRow}>
+          {(['1h', '24h', '7d'] as TimeRange[]).map((r) => (
+            <Button
+              key={r}
+              label={r === '1h' ? t('requests_range_1h') : r === '7d' ? t('requests_range_7d') : t('requests_range_24h')}
+              small
+              variant={range === r ? 'primary' : 'secondary'}
+              onPress={() => changeRange(r)}
+              style={styles.segmentButton}
+              testID={`requests-range-${r}`}
             />
           ))}
         </View>
@@ -137,7 +175,7 @@ export default function RequestsScreen() {
         <Text style={styles.muted}>{t('list_loading')}</Text>
       ) : (
         <FlatList
-          data={logs}
+          data={filteredLogs}
           keyExtractor={(item, index) => `${item.timestamp}-${index}`}
           contentContainerStyle={styles.list}
           refreshControl={
@@ -150,7 +188,7 @@ export default function RequestsScreen() {
               tintColor={colors.accent}
             />
           }
-          ListEmptyComponent={<EmptyState title={t('requests_empty')} icon="list" />}
+          ListEmptyComponent={<EmptyState title={query.trim() ? t('requests_noSearch') : t('requests_empty')} icon="list" />}
           renderItem={({ item }) => {
             const pattern = canSuggestRule(item) ? suggestRulePattern(item.path) : null;
             return (

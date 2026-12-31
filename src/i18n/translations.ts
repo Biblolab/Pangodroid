@@ -582,6 +582,17 @@ const en = {
   requests_reason_other: 'Reason {code}',
   requests_suggestBypass: 'Add bypass rule',
   requests_suggestRuleText: 'Suggested: Bypass Auth · PATH · {value}',
+  resource_edit_title: 'Edit resource',
+  resource_edit: 'Edit resource',
+  resource_edit_save: 'Save changes',
+  resource_edit_failed: 'Could not save the resource.',
+  requests_range_1h: '1h',
+  requests_range_24h: '24h',
+  requests_range_7d: '7d',
+  requests_search: 'Search host, path, IP …',
+  requests_noSearch: 'No matching requests',
+  rule_moveUp: 'Move rule up',
+  rule_moveDown: 'Move rule down',
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -1144,6 +1155,17 @@ const nb: Record<TransKey, string> = {
   requests_reason_other: 'Reason {code}',
   requests_suggestBypass: 'Add bypass rule',
   requests_suggestRuleText: 'Suggested: Bypass Auth · PATH · {value}',
+  resource_edit_title: 'Edit resource',
+  resource_edit: 'Edit resource',
+  resource_edit_save: 'Save changes',
+  resource_edit_failed: 'Could not save the resource.',
+  requests_range_1h: '1h',
+  requests_range_24h: '24h',
+  requests_range_7d: '7d',
+  requests_search: 'Search host, path, IP …',
+  requests_noSearch: 'No matching requests',
+  rule_moveUp: 'Move rule up',
+  rule_moveDown: 'Move rule down',
 };
 
 const es: Record<TransKey, string> = {
@@ -1682,6 +1704,17 @@ const es: Record<TransKey, string> = {
   requests_reason_other: 'Reason {code}',
   requests_suggestBypass: 'Add bypass rule',
   requests_suggestRuleText: 'Suggested: Bypass Auth · PATH · {value}',
+  resource_edit_title: 'Edit resource',
+  resource_edit: 'Edit resource',
+  resource_edit_save: 'Save changes',
+  resource_edit_failed: 'Could not save the resource.',
+  requests_range_1h: '1h',
+  requests_range_24h: '24h',
+  requests_range_7d: '7d',
+  requests_search: 'Search host, path, IP …',
+  requests_noSearch: 'No matching requests',
+  rule_moveUp: 'Move rule up',
+  rule_moveDown: 'Move rule down',
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -2219,6 +2252,17 @@ const fr: Record<TransKey, string> = {
   requests_reason_other: 'Reason {code}',
   requests_suggestBypass: 'Add bypass rule',
   requests_suggestRuleText: 'Suggested: Bypass Auth · PATH · {value}',
+  resource_edit_title: 'Edit resource',
+  resource_edit: 'Edit resource',
+  resource_edit_save: 'Save changes',
+  resource_edit_failed: 'Could not save the resource.',
+  requests_range_1h: '1h',
+  requests_range_24h: '24h',
+  requests_range_7d: '7d',
+  requests_search: 'Search host, path, IP …',
+  requests_noSearch: 'No matching requests',
+  rule_moveUp: 'Move rule up',
+  rule_moveDown: 'Move rule down',
 };
 export { en, nb };
 
