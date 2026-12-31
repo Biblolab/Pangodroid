@@ -1,0 +1,1 @@
+1.0.0: første utgivelse med oppsettveiviser, ressurser, mål, tilgangsregler, logg og temaer.

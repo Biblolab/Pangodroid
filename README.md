@@ -1,0 +1,41 @@
+# Pangodroid
+
+An independent Android client for [Pangolin](https://github.com/fosrl/pangolin) focused on the
+everyday workflow from the self-hosting guides: first-run setup, public resources,
+targets, access rules and request logs.
+
+Built on the UI shell of [Dockdroid](https://github.com/Biblolab/Dockdroid) /
+[DockMobile](https://github.com/flugheim/dockmobile) (MIT, Kenneth Flugheim).
+
+## What it does
+
+- **First-run setup wizard** — paste the Pangolin setup token, create the admin account,
+  organization and local site, then the app mints its own API key.
+- **Connect to an existing server** — sign in with the admin email/password (creates an API
+  key automatically) or paste an API key + organization ID.
+- **Resources** — list, search, create public resources with their first target,
+  enable/disable and delete.
+- **Targets** — add, edit, enable/disable, delete and pick the site.
+- **Access rules** — ordered list with priority, Bypass Auth (ACCEPT), Pass to Auth (PASS),
+  Block Access (DROP), Path/Country/IP/CIDR/ASN/Region/Method matching, enable/disable.
+- **Request logs** — last 24 hours, Allowed/Blocked and resource filters, load more.
+- **Themes and languages** — the nine Dockdroid color themes (including Pangodroid) and
+  English, Norwegian, Spanish and French; credentials are stored encrypted with SecureStore.
+
+## Build
+
+Uses Expo SDK 57 with the committed Android project. GitHub Actions builds a release APK on
+every push to `main`; tags like `v1.0.0` publish a GitHub Release with `pangodroid.apk`.
+
+```bash
+npm ci
+npx tsc --noEmit
+npm test
+npx expo lint
+```
+
+## Security
+
+The API key is stored on-device with `expo-secure-store`. During first-run setup or sign-in the
+app briefly uses a Pangolin dashboard session cookie to create the organization/API key and
+then logs the session out.

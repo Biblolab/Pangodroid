@@ -1,0 +1,1 @@
+1.0.0: first release with setup wizard, resources, targets, access rules, request logs and themes.
