@@ -1,11 +1,15 @@
 # Pangodroid
 
-An independent Android client for [Pangolin](https://github.com/fosrl/pangolin) focused on the
-everyday workflow from the self-hosting guides: first-run setup, public resources,
-targets, access rules and request logs.
+An independent, open-source Android client for [Pangolin](https://github.com/fosrl/pangolin).
+Manage your Pangolin server from your phone: first-run setup, public resources,
+targets, access rules, request logs and sites.
 
 Built on the UI shell of [Dockdroid](https://github.com/Biblolab/Dockdroid) /
 [DockMobile](https://github.com/flugheim/dockmobile) (MIT, Kenneth Flugheim).
+
+## Download
+
+Get the latest APK from [GitHub Releases](https://github.com/Biblolab/Pangodroid/releases/latest).
 
 ## What it does
 
