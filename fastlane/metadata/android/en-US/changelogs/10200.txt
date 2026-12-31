@@ -1,0 +1,1 @@
+1.2.0: edit resource name/subdomain/domain; log time range + search; reorder rules with up/down arrows.
