@@ -77,6 +77,9 @@ export function normalizeResources(data: unknown[]): PangolinResource[] {
       ssl: o.ssl === true,
       health: typeof o.health === 'string' ? o.health : null,
       sso: o.sso === true,
+      blockAccess: o.blockAccess === true,
+      applyRules: o.applyRules === true,
+      emailWhitelistEnabled: o.emailWhitelistEnabled === true,
       targets,
       sites: Array.isArray(o.sites)
         ? o.sites.map((s: unknown) => {
@@ -134,6 +137,16 @@ export function normalizeRules(data: unknown[]): PangolinRule[] {
   }).filter((r) => r.ruleId > 0).sort((a, b) => a.priority - b.priority || a.ruleId - b.ruleId);
 }
 
+function detailText(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'string') return value;
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
 export function normalizeLogEntry(raw: unknown): RequestLogEntry {
   const o = asObj(raw);
   return {
@@ -152,6 +165,12 @@ export function normalizeLogEntry(raw: unknown): RequestLogEntry {
     userAgent: typeof o.userAgent === 'string' ? o.userAgent : null,
     scheme: typeof o.scheme === 'string' ? o.scheme : null,
     originalRequestURL: typeof o.originalRequestURL === 'string' ? o.originalRequestURL : null,
+    query: detailText(o.query),
+    headers: detailText(o.headers),
+    metadata: detailText(o.metadata),
+    tls: typeof o.tls === 'boolean' ? o.tls : null,
+    actorType: typeof o.actorType === 'string' ? o.actorType : null,
+    actorId: typeof o.actorId === 'string' ? o.actorId : null,
   };
 }
 

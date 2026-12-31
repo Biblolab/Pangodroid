@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
+  Modal,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -33,6 +35,7 @@ export default function RequestsScreen() {
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all');
   const [range, setRange] = useState<TimeRange>('24h');
   const [query, setQuery] = useState('');
+  const [detail, setDetail] = useState<RequestLogEntry | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -258,6 +261,16 @@ export default function RequestsScreen() {
                     />
                   </View>
                 ) : null}
+                <View style={styles.detailRow}>
+                  <Button
+                    label={t('requests_details')}
+                    small
+                    variant="secondary"
+                    icon="info"
+                    onPress={() => setDetail(item)}
+                    testID="request-details"
+                  />
+                </View>
               </View>
             );
           }}
@@ -277,6 +290,66 @@ export default function RequestsScreen() {
           }
         />
       )}
+
+      <Modal
+        visible={detail !== null}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setDetail(null)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setDetail(null)}>
+          <Pressable style={styles.modalCard} onPress={() => {}}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('requests_detailTitle')}</Text>
+              <Button label={t('requests_close')} small variant="secondary" onPress={() => setDetail(null)} />
+            </View>
+            {detail ? (
+              <ScrollView style={styles.modalBody} contentContainerStyle={styles.modalContent}>
+                <DetailRow
+                  label="Request"
+                  value={`${detail.method ? `${detail.method} ` : ''}${detail.host || ''}${detail.path || ''}`}
+                />
+                <DetailRow
+                  label="Result"
+                  value={`${detail.action ? t('requests_allowed') : t('requests_blocked')}${detail.reason != null ? ` · ${reasonLabel(detail.reason, t)}` : ''}`}
+                />
+                {detail.resourceName ? <DetailRow label="Resource" value={detail.resourceName} /> : null}
+                {detail.actor || detail.actorDisplayName ? (
+                  <DetailRow
+                    label={t('requests_actor')}
+                    value={[detail.actorDisplayName, detail.actor, detail.actorType, detail.actorId].filter(Boolean).join(' · ')}
+                  />
+                ) : null}
+                {detail.ip ? <DetailRow label="IP" value={`${detail.ip}${detail.location ? ` (${detail.location})` : ''}`} /> : null}
+                {detail.userAgent ? <DetailRow label={t('requests_userAgent')} value={detail.userAgent} /> : null}
+                {detail.scheme ? <DetailRow label={t('requests_scheme')} value={detail.scheme} /> : null}
+                {detail.tls !== null && detail.tls !== undefined ? (
+                  <DetailRow label={t('requests_tls')} value={detail.tls ? 'yes' : 'no'} />
+                ) : null}
+                {detail.originalRequestURL ? <DetailRow label={t('requests_url')} value={detail.originalRequestURL} /> : null}
+                {detail.query ? <DetailRow label={t('requests_query')} value={detail.query} /> : null}
+                {detail.headers ? <DetailRow label={t('requests_headers')} value={detail.headers} /> : null}
+                {detail.metadata ? <DetailRow label={t('requests_metadata')} value={detail.metadata} /> : null}
+                {!detail.headers && !detail.metadata && !detail.userAgent && !detail.query ? (
+                  <Text style={styles.muted}>{t('requests_detailEmpty')}</Text>
+                ) : null}
+              </ScrollView>
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.detailBlock}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={styles.detailValue} selectable>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -323,4 +396,31 @@ const makeStyles = (colors: Palette) =>
       borderTopColor: colors.border,
     },
     suggestText: { color: colors.textDim, fontSize: 11, flex: 1, fontFamily: 'monospace' },
+    detailRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      justifyContent: 'flex-end',
+    },
+    modalCard: {
+      maxHeight: '85%',
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
+      borderColor: colors.border,
+      borderWidth: 1,
+      padding: 14,
+    },
+    modalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 8,
+    },
+    modalTitle: { color: colors.text, fontSize: 17, fontWeight: '800' },
+    modalBody: { minHeight: 120 },
+    modalContent: { paddingBottom: 20, gap: 10 },
+    detailBlock: { gap: 2 },
+    detailLabel: { color: colors.textDim, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+    detailValue: { color: colors.text, fontSize: 12, lineHeight: 17, fontFamily: 'monospace' },
   });

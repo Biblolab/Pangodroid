@@ -1,5 +1,5 @@
 import { PangolinApiClient, normalizeServerUrl } from '../api/pangolin';
-import { normalizeResources, normalizeRules, normalizeTargets, slugifyOrgId } from '../utils/pangolin';
+import { normalizeLogEntry, normalizeResources, normalizeRules, normalizeTargets, slugifyOrgId } from '../utils/pangolin';
 
 let failures = 0;
 declare const process: { exit(code: number): never };
@@ -34,6 +34,27 @@ check('rules sorted by priority', rules[0]?.ruleId === 1 && rules[1]?.ruleId ===
 check('rule action kept', rules[0]?.action === 'PASS');
 check('slugify lowers and trims', slugifyOrgId('My Homelab!') === 'my-homelab');
 check('slugify fallback', slugifyOrgId('!!!') === 'homelab');
+
+const accessResource = normalizeResources([
+  { resourceId: 9, niceId: 'app', name: 'App', blockAccess: true, applyRules: false, emailWhitelistEnabled: true, sso: true },
+])[0];
+check('resource access fields kept', accessResource?.blockAccess === true && accessResource?.applyRules === false && accessResource?.emailWhitelistEnabled === true && accessResource?.sso === true);
+
+const logDetail = normalizeLogEntry({
+  timestamp: '2026-12-30T10:00:00Z',
+  action: false,
+  reason: 203,
+  headers: { 'user-agent': 'Stremio', 'x-test': '1' },
+  metadata: { foo: 'bar' },
+  query: { a: 'b' },
+  tls: true,
+  actorType: 'user',
+  actorId: 'u1',
+  scheme: 'https',
+  originalRequestURL: 'https://stremio.example.com/api/image/1',
+});
+check('log extra fields kept', logDetail.headers?.includes('x-test') === true && logDetail.metadata?.includes('foo') === true && logDetail.query?.includes('a') === true);
+check('log flags kept', logDetail.tls === true && logDetail.actorType === 'user' && logDetail.actorId === 'u1');
 
 async function checkListDomainsQuery() {
   const calls: string[] = [];

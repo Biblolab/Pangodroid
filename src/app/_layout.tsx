@@ -5,6 +5,8 @@ import { View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../state/SettingsContext';
+import { AppLockProvider, useAppLock } from '../state/AppLockContext';
+import { LockScreen } from '../components/LockScreen';
 import { DialogProvider } from '../components/Dialog';
 import { font } from '../theme';
 import { useTheme } from '../theme/styles';
@@ -21,7 +23,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SettingsProvider>
         <DialogProvider>
-          <Root fontsLoaded={fontsLoaded} fontError={fontError} />
+          <AppLockProvider>
+            <Root fontsLoaded={fontsLoaded} fontError={fontError} />
+          </AppLockProvider>
         </DialogProvider>
       </SettingsProvider>
     </SafeAreaProvider>
@@ -30,6 +34,7 @@ export default function RootLayout() {
 
 function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Error | null }) {
   const { ready } = useSettings();
+  const { ready: lockReady } = useAppLock();
 
   React.useEffect(() => {
     if (fontError) {
@@ -37,7 +42,7 @@ function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Err
     }
   }, [fontError]);
 
-  if (!ready || (!fontsLoaded && !fontError)) {
+  if (!ready || !lockReady || (!fontsLoaded && !fontError)) {
     return <View style={{ flex: 1, backgroundColor: SPLASH_BG }} />;
   }
   return <RootNavigator />;
@@ -46,6 +51,7 @@ function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Err
 function RootNavigator() {
   const { colors, isDark } = useTheme();
   const { t } = useSettings();
+  const { locked } = useAppLock();
 
   return (
     <>
@@ -69,6 +75,7 @@ function RootNavigator() {
         <Stack.Screen name="rule-edit" options={{ title: t('rule_edit_title') }} />
         <Stack.Screen name="target-edit" options={{ title: t('target_edit_title') }} />
       </Stack>
+      {locked ? <LockScreen /> : null}
     </>
   );
 }

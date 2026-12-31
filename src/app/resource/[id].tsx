@@ -82,6 +82,21 @@ export default function ResourceDetailScreen() {
     }
   }
 
+  async function togglePolicy(field: 'sso' | 'blockAccess', next: boolean) {
+    if (!client) return;
+    setResource((prev) => (prev ? { ...prev, [field]: next } : prev));
+    try {
+      await client.updateResource(resourceId, { [field]: next });
+    } catch (e) {
+      setResource((prev) => (prev ? { ...prev, [field]: !next } : prev));
+      dialog.alert({
+        title: t('actionFailed'),
+        message: e instanceof Error ? e.message : t('resource_accessFailed'),
+        tone: 'error',
+      });
+    }
+  }
+
   async function toggleTarget(target: PangolinTarget, next: boolean) {
     if (!client) return;
     setTargets((prev) => prev.map((x) => (x.targetId === target.targetId ? { ...x, enabled: next } : x)));
@@ -306,6 +321,37 @@ export default function ResourceDetailScreen() {
         </View>
       </View>
 
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t('resource_access')}</Text>
+        <View style={styles.accessRow}>
+          <View style={styles.accessText}>
+            <Text style={styles.rowTitle}>{t('resource_sso')}</Text>
+            <Text style={styles.rowMeta}>{t('resource_ssoHint')}</Text>
+          </View>
+          <Switch
+            value={resource.sso === true}
+            onValueChange={(v) => void togglePolicy('sso', v)}
+            trackColor={{ false: colors.border, true: colors.accent }}
+            thumbColor="#fff"
+            testID="resource-sso"
+          />
+        </View>
+        <View style={styles.accessRow}>
+          <View style={styles.accessText}>
+            <Text style={styles.rowTitle}>{t('resource_blockAccess')}</Text>
+            <Text style={styles.rowMeta}>{t('resource_blockAccessHint')}</Text>
+          </View>
+          <Switch
+            value={resource.blockAccess === true}
+            onValueChange={(v) => void togglePolicy('blockAccess', v)}
+            trackColor={{ false: colors.border, true: colors.accent }}
+            thumbColor="#fff"
+            testID="resource-block"
+          />
+        </View>
+        <Text style={[styles.rowMeta, { marginTop: 2 }]}>{t('resource_accessNote')}</Text>
+      </View>
+
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{t('resource_targets')}</Text>
         <Button
@@ -511,4 +557,6 @@ const makeStyles = (colors: Palette) =>
       textTransform: 'uppercase',
     },
     actionRow: { flexDirection: 'row', gap: 8, justifyContent: 'flex-end' },
+    accessRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 6 },
+    accessText: { flex: 1 },
   });

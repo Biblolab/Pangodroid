@@ -55,6 +55,9 @@ export interface PangolinResource {
   ssl?: boolean;
   health: string | null;
   sso?: boolean;
+  blockAccess?: boolean;
+  applyRules?: boolean;
+  emailWhitelistEnabled?: boolean;
   targets: TargetSummary[];
   sites?: { siteId: number; siteName: string; siteNiceId?: string; online?: boolean }[];
 }
@@ -108,4 +111,10 @@ export interface RequestLogEntry {
   userAgent?: string | null;
   scheme?: string | null;
   originalRequestURL?: string | null;
+  query?: string | null;
+  headers?: string | null;
+  metadata?: string | null;
+  tls?: boolean | null;
+  actorType?: string | null;
+  actorId?: string | null;
 }
