@@ -122,9 +122,9 @@ android {
             if (System.getenv('KEYSTORE_FILE')) {
                 storeFile file(System.getenv('KEYSTORE_FILE'))
                 storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS') ?: 'pangodroid'
-                keyPassword System.getenv('KEYSTORE_PASSWORD')
-                storeType 'PKCS12'
+                keyAlias System.getenv('KEY_ALIAS')?.trim() ?: 'pangodroid'
+                keyPassword System.getenv('KEY_PASSWORD')?.trim() ?: System.getenv('KEYSTORE_PASSWORD')
+                storeType System.getenv('KEYSTORE_TYPE')?.trim() ?: 'PKCS12'
                 v1SigningEnabled true
                 v2SigningEnabled true
             }

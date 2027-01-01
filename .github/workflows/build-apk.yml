@@ -72,17 +72,32 @@ jobs:
       - name: Decode release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore; fi
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            if [ -z "$KEYSTORE_PASSWORD" ]; then
+              echo "::error::KEYSTORE_BASE64 is set but KEYSTORE_PASSWORD is missing"
+              exit 1
+            fi
+            if [ -z "$KEY_ALIAS" ]; then
+              echo "::error::KEYSTORE_BASE64 is set but KEY_ALIAS is missing"
+              exit 1
+            fi
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          fi
 
       - name: Build Android Release APK
         working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_TYPE: ${{ secrets.KEYSTORE_TYPE }}
         run: |
           chmod +x gradlew
           if [ -f app/release.keystore ]; then
             export KEYSTORE_FILE="$(pwd)/app/release.keystore"
-            export KEYSTORE_PASSWORD="${{ secrets.KEYSTORE_PASSWORD }}"
-            export KEY_ALIAS="${{ secrets.KEY_ALIAS }}"
           fi
           ./gradlew assembleRelease --no-daemon --stacktrace
 
@@ -105,8 +120,8 @@ jobs:
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
           BADGING=$("$AAPT2" dump badging pangodroid.apk | head -n 1)
           echo "$BADGING"
-          echo "$BADGING" | grep -q "versionCode='$CODE'" || { echo "::error::APK versionCode matcher ikke app.json ($CODE)"; exit 1; }
-          echo "$BADGING" | grep -q "versionName='$VERSION'" || { echo "::error::APK versionName matcher ikke app.json ($VERSION)"; exit 1; }
+          echo "$BADGING" | grep -q "versionCode='$CODE'" || { echo "::error::APK versionCode does not match app.json ($CODE)"; exit 1; }
+          echo "$BADGING" | grep -q "versionName='$VERSION'" || { echo "::error::APK versionName does not match app.json ($VERSION)"; exit 1; }
 
       - name: Upload APK as Workflow Artifact
         uses: actions/upload-artifact@v4
