@@ -158,6 +158,9 @@ export default function SetupScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
+            autoComplete="email"
+            textContentType="emailAddress"
+            importantForAutofill="yes"
             placeholder="you@example.com"
             placeholderTextColor={colors.textDim}
             testID="setup-email"
@@ -172,6 +175,9 @@ export default function SetupScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry
+            autoComplete="new-password"
+            textContentType="newPassword"
+            importantForAutofill="yes"
             placeholder="••••••••"
             placeholderTextColor={colors.textDim}
             testID="setup-password"
@@ -186,6 +192,9 @@ export default function SetupScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry
+            autoComplete="new-password"
+            textContentType="newPassword"
+            importantForAutofill="yes"
             placeholder="••••••••"
             placeholderTextColor={colors.textDim}
             testID="setup-confirm"

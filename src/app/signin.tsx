@@ -299,6 +299,9 @@ export default function SigninScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     keyboardType="email-address"
+                    autoComplete="username"
+                    textContentType="username"
+                    importantForAutofill="yes"
                     placeholder="you@example.com"
                     placeholderTextColor={colors.textDim}
                   />
@@ -311,6 +314,9 @@ export default function SigninScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     secureTextEntry
+                    autoComplete="current-password"
+                    textContentType="password"
+                    importantForAutofill="yes"
                     placeholder="••••••••"
                     placeholderTextColor={colors.textDim}
                   />
@@ -335,6 +341,9 @@ export default function SigninScreen() {
                     onChangeText={setOrgId}
                     autoCapitalize="none"
                     autoCorrect={false}
+                    autoComplete="username"
+                    textContentType="username"
+                    importantForAutofill="yes"
                     placeholder="my-org"
                     placeholderTextColor={colors.textDim}
                   />
@@ -347,6 +356,9 @@ export default function SigninScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     secureTextEntry
+                    autoComplete="password"
+                    textContentType="password"
+                    importantForAutofill="yes"
                     placeholder="apiKeyId.secret"
                     placeholderTextColor={colors.textDim}
                   />
