@@ -3,15 +3,15 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Nettverkstilgang for release-builds:
- *  - Tillater klartekst (http://) slik at appen kan nå Dockhand-servere i
- *    lokalnett uten å bli blokkert av Android 9+.
- *  - Setter opp en network security config som stoler på både system-CA-er og
- *    brukerinstallerte CA-er, slik at HTTPS mot servere med eget/egensignert
- *    sertifikat fungerer (Android ignorerer bruker-CA-er som standard).
+ * Network access for release builds:
+ *  - Allows cleartext (http://) so the app can reach Pangolin servers on a
+ *    local network without being blocked by Android 9+.
+ *  - Sets up a network security config that trusts both system CAs and
+ *    user-installed CAs, so HTTPS works with Pangolin servers using a
+ *    custom or self-signed certificate (Android ignores user CAs by default).
  *
- * Settes i app.json under `plugins` som "./plugins/withCleartextTraffic".
- * Endringene er også commitet direkte i `android/`, siden CI ikke kjører prebuild.
+ * Configured in app.json under `plugins` as "./plugins/withCleartextTraffic".
+ * The changes are also committed directly in android/ because CI does not run prebuild.
  */
 
 const NETWORK_SECURITY_CONFIG = `<?xml version="1.0" encoding="utf-8"?>

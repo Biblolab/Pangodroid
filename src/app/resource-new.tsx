@@ -172,7 +172,7 @@ export default function ResourceNewScreen() {
               style={styles.input}
               value={name}
               onChangeText={onChangeName}
-              placeholder="dockhand"
+              placeholder="app"
               placeholderTextColor={colors.textDim}
               autoCapitalize="none"
               autoCorrect={false}
@@ -193,7 +193,7 @@ export default function ResourceNewScreen() {
                 setSubdomainTouched(true);
                 setSubdomain(v);
               }}
-              placeholder="dockhand"
+              placeholder="app"
               placeholderTextColor={colors.textDim}
               autoCapitalize="none"
               autoCorrect={false}
@@ -266,7 +266,7 @@ export default function ResourceNewScreen() {
                   style={styles.input}
                   value={targetHost}
                   onChangeText={setTargetHost}
-                  placeholder="dockhand"
+                  placeholder="app"
                   placeholderTextColor={colors.textDim}
                   autoCapitalize="none"
                   autoCorrect={false}

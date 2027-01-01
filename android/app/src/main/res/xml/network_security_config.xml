@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Lar appen stole på både system-CA-er og brukerinstallerte CA-er (egne
-  sertifikater installert via Sikkerhet → "Trusted Credentials" → "User").
-  Android ignorerer bruker-CA-er som standard, så uten dette nekter appen
-  HTTPS-tilkoblinger til Dockhand-servere med eget/egensignert sertifikat.
+  Lets the app trust both system CAs and user-installed CAs (custom
+  certificates installed via Security -> "Trusted Credentials" -> "User").
+  Android ignores user CAs by default, so without this the app refuses HTTPS
+  connections to Pangolin servers using a custom or self-signed certificate.
 
-  Merk: når networkSecurityConfig er satt, overstyrer den android:usesCleartextTraffic.
-  cleartextTrafficPermitted="true" holder derfor vanlig HTTP i lokalnett i gang.
+  Note: when networkSecurityConfig is set it overrides android:usesCleartextTraffic.
+  cleartextTrafficPermitted="true" keeps plain HTTP on the local network working.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">

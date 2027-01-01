@@ -116,7 +116,7 @@ export default function ResourceEditScreen() {
               style={styles.input}
               value={name}
               onChangeText={setName}
-              placeholder="dockhand"
+              placeholder="app"
               placeholderTextColor={colors.textDim}
               autoCapitalize="none"
               autoCorrect={false}
@@ -134,7 +134,7 @@ export default function ResourceEditScreen() {
               style={styles.input}
               value={subdomain}
               onChangeText={setSubdomain}
-              placeholder="dockhand"
+              placeholder="app"
               placeholderTextColor={colors.textDim}
               autoCapitalize="none"
               autoCorrect={false}

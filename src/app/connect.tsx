@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -13,7 +14,7 @@ import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
 import { useSettings } from '../state/SettingsContext';
 import { normalizeServerUrl, PangolinSetupClient } from '../api/pangolin';
-import { radius } from '../theme';
+import { alpha, radius } from '../theme';
 import type { Palette } from '../theme/palettes';
 import { useTheme, useThemedStyles } from '../theme/styles';
 
@@ -25,14 +26,21 @@ export default function ConnectScreen() {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [allowInsecure, setAllowInsecure] = useState(false);
 
   if (status === 'connected') {
     return <Redirect href="/" />;
   }
 
+  const isInsecureHttp = /^http:\/\//i.test(normalizeServerUrl(url));
+
   async function onContinue() {
     const raw = url.trim();
     if (!raw) return;
+    if (isInsecureHttp && !allowInsecure) {
+      setError(t('connect_requireHttps'));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -79,6 +87,34 @@ export default function ConnectScreen() {
               testID="pangolin-url"
             />
           </View>
+
+          {isInsecureHttp && url.trim() ? (
+            <>
+              <View style={styles.warningRow}>
+                <Icon name="warning" size={13} color={colors.amber} />
+                <Text style={styles.httpWarning}>{t('connect_httpWarning')}</Text>
+              </View>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: allowInsecure }}
+                onPress={() => setAllowInsecure((v) => !v)}
+                style={({ pressed }) => [
+                  styles.insecureRow,
+                  allowInsecure && styles.insecureRowActive,
+                  pressed && { opacity: 0.75 },
+                ]}
+                testID="allow-insecure-toggle"
+              >
+                <Icon
+                  name={allowInsecure ? 'lockOpen' : 'lock'}
+                  size={15}
+                  color={allowInsecure ? colors.amber : colors.textDim}
+                />
+                <Text style={styles.insecureLabel}>{t('connect_allowInsecureHttp')}</Text>
+                {allowInsecure ? <Icon name="check" size={16} color={colors.amber} /> : null}
+              </Pressable>
+            </>
+          ) : null}
 
           {error ? <ErrorBanner message={error} /> : null}
 
@@ -136,4 +172,22 @@ const makeStyles = (colors: Palette) =>
       paddingVertical: 12,
       fontSize: 15,
     },
+    warningRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+    httpWarning: { color: colors.amber, fontSize: 12, lineHeight: 18, flex: 1 },
+    insecureRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingVertical: 8,
+      paddingHorizontal: 10,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: 'transparent',
+      marginTop: 6,
+    },
+    insecureRowActive: {
+      borderColor: alpha(colors.amber, 0.6),
+      backgroundColor: alpha(colors.amber, 0.1),
+    },
+    insecureLabel: { color: colors.textDim, fontSize: 13, flex: 1, lineHeight: 18 },
   });

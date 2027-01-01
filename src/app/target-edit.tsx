@@ -176,7 +176,7 @@ export default function TargetEditScreen() {
               style={styles.input}
               value={ip}
               onChangeText={setIp}
-              placeholder="dockhand"
+              placeholder="app"
               placeholderTextColor={colors.textDim}
               autoCapitalize="none"
               autoCorrect={false}

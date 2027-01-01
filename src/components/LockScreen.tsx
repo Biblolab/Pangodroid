@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PinPad } from './PinPad';
@@ -8,17 +8,26 @@ import type { Palette } from '../theme/palettes';
 import { useThemedStyles } from '../theme/styles';
 
 export function LockScreen() {
-  const { locked, unlock } = useAppLock();
+  const { locked, unlock, lockoutUntil } = useAppLock();
   const { t } = useSettings();
   const styles = useThemedStyles(makeStyles);
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const remainingMs = lockoutUntil > now ? lockoutUntil - now : 0;
+  const waitSeconds = Math.ceil(remainingMs / 1000);
 
   async function handleChange(next: string) {
     setPin(next);
     setError(null);
-    if (next.length !== 4 || busy) return;
+    if (next.length !== 4 || busy || waitSeconds > 0) return;
     setBusy(true);
     const ok = await unlock(next);
     if (!ok) {
@@ -37,8 +46,8 @@ export function LockScreen() {
             onChange={(next) => void handleChange(next)}
             title={t('applock_unlockTitle')}
             subtitle={t('applock_unlockSubtitle')}
-            error={error}
-            busy={busy}
+            error={waitSeconds > 0 ? t('applock_lockedOut', { seconds: waitSeconds }) : error}
+            busy={busy || waitSeconds > 0}
           />
         </View>
       </SafeAreaView>

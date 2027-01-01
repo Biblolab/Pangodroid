@@ -32,6 +32,7 @@ export default function SetupScreen() {
   const params = useLocalSearchParams<{ baseUrl?: string | string[] }>();
   const rawBase = Array.isArray(params.baseUrl) ? params.baseUrl[0] : params.baseUrl ?? '';
   const baseUrl = rawBase ? normalizeServerUrl(rawBase) : '';
+  const insecure = /^http:\/\//i.test(baseUrl);
 
   const [token, setToken] = useState('');
   const [email, setEmail] = useState('');
@@ -89,7 +90,6 @@ export default function SetupScreen() {
       await setup.setApiKeyActions(org.orgId, key.apiKeyId, API_KEY_ACTIONS);
 
       setStep(t('setup_step_done'));
-      await setup.logout();
       await saveConnection({
         baseUrl: setup.baseUrl,
         apiKey: `${key.apiKeyId}.${key.apiKey}`,
@@ -102,6 +102,7 @@ export default function SetupScreen() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
+      await setup.logout().catch(() => {});
       setBusy(false);
       setStep(null);
     }
@@ -129,6 +130,12 @@ export default function SetupScreen() {
             {baseUrl}
           </Text>
         </View>
+        {insecure ? (
+          <View style={styles.warningRow}>
+            <Icon name="warning" size={13} color={colors.amber} />
+            <Text style={styles.warningText}>{t('connect_httpWarning')}</Text>
+          </View>
+        ) : null}
 
         <Field icon="key" label={t('setup_token')} hint={t('setup_token_hint')}>
           <TextInput
@@ -271,6 +278,8 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surface,
     },
     serverText: { color: colors.accent, fontSize: 12, fontFamily: 'monospace', flex: 1 },
+    warningRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
+    warningText: { color: colors.amber, fontSize: 12, lineHeight: 18, flex: 1 },
     field: { marginTop: 14 },
     label: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
     inputWrap: {
