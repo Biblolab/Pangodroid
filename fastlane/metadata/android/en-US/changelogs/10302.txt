@@ -1,0 +1,1 @@
+1.3.2: release signed APK. Uninstall older debug-signed builds once before updating.
