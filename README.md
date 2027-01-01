@@ -11,8 +11,6 @@ Built on the UI shell of [Dockdroid](https://github.com/Biblolab/Dockdroid) /
 
 Get the latest APK from [GitHub Releases](https://github.com/Biblolab/Pangodroid/releases/latest).
 
-Android will usually show a Play Protect warning because the app is sideloaded. Tap **More details → Install anyway**. The APK is signed with the project's release key.
-
 ## What it does
 
 - **First-run setup wizard** — paste the Pangolin setup token, create the admin account,
